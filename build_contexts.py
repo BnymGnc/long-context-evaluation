@@ -1,3 +1,4 @@
+import csv
 import html
 import json
 import re
@@ -117,4 +118,12 @@ if __name__ == "__main__":
     with (ROOT / "smoke_contexts.jsonl").open("w", encoding="utf-8") as out:
         for row in rows:
             out.write(json.dumps(row, ensure_ascii=False) + "\n")
-    print(f"{len(cards)} source-linked cards; {len(rows)} checked contexts; no model calls.")
+    manifest_columns = (
+        "question_id", "condition", "context_tokens", "target_tokens",
+        "evidence_midpoint_fraction", "evidence_present",
+    )
+    with (ROOT / "smoke_manifest.csv").open("w", encoding="utf-8", newline="") as out:
+        writer = csv.DictWriter(out, fieldnames=manifest_columns, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"{len(cards)} source-linked cards; {len(rows)} checked contexts and manifest entries.")

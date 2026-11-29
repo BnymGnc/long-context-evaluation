@@ -1,0 +1,101 @@
+{
+  "source": "English Wikipedia revisions via MediaWiki API",
+  "scope": "Paragraphs of at least 20 words; normalized aliases and full evidence-passage overlap",
+  "sources": [
+    {
+      "question_id": "-3290814144789249484",
+      "title": "Nobel Committee for Physics",
+      "revision": 1174660895,
+      "timestamp": "2023-09-09T22:44:48Z",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1174660895",
+      "screened": 3,
+      "rejected_lexical_or_exact_overlap": 0,
+      "candidates_pending_semantic_review": 3
+    },
+    {
+      "question_id": "-3290814144789249484",
+      "title": "Nobel Prize in Chemistry",
+      "revision": 1182381340,
+      "timestamp": "2023-10-29T00:15:09Z",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1182381340",
+      "screened": 17,
+      "rejected_lexical_or_exact_overlap": 0,
+      "candidates_pending_semantic_review": 17
+    },
+    {
+      "question_id": "-3290814144789249484",
+      "title": "Swedish Academy",
+      "revision": 1174891286,
+      "timestamp": "2023-09-11T11:10:17Z",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1174891286",
+      "screened": 20,
+      "rejected_lexical_or_exact_overlap": 0,
+      "candidates_pending_semantic_review": 20
+    },
+    {
+      "question_id": "3221262508309669486",
+      "title": "Indian Independence Act 1947",
+      "revision": 1179358948,
+      "timestamp": "2023-10-09T16:23:36Z",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1179358948",
+      "screened": 13,
+      "rejected_lexical_or_exact_overlap": 4,
+      "candidates_pending_semantic_review": 9
+    },
+    {
+      "question_id": "3221262508309669486",
+      "title": "Dominion of India",
+      "revision": 1181337740,
+      "timestamp": "2023-10-22T12:30:44Z",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1181337740",
+      "screened": 57,
+      "rejected_lexical_or_exact_overlap": 7,
+      "candidates_pending_semantic_review": 50
+    },
+    {
+      "question_id": "3221262508309669486",
+      "title": "Constitution of India",
+      "revision": 1182510641,
+      "timestamp": "2023-10-29T19:52:29Z",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1182510641",
+      "screened": 57,
+      "rejected_lexical_or_exact_overlap": 0,
+      "candidates_pending_semantic_review": 57
+    },
+    {
+      "question_id": "8199559637713501129",
+      "title": "Classical ballet",
+      "revision": 1174957539,
+      "timestamp": "2023-09-11T20:50:39Z",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1174957539",
+      "screened": 14,
+      "rejected_lexical_or_exact_overlap": 0,
+      "candidates_pending_semantic_review": 14
+    },
+    {
+      "question_id": "8199559637713501129",
+      "title": "Ballet",
+      "revision": 1178987919,
+      "timestamp": "2023-10-07T03:57:21Z",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1178987919",
+      "screened": 42,
+      "rejected_lexical_or_exact_overlap": 0,
+      "candidates_pending_semantic_review": 42
+    },
+    {
+      "question_id": "8199559637713501129",
+      "title": "Mariinsky Theatre",
+      "revision": 1164798571,
+      "timestamp": "2023-07-11T04:59:26Z",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1164798571",
+      "screened": 14,
+      "rejected_lexical_or_exact_overlap": 4,
+      "candidates_pending_semantic_review": 10
+    }
+  ],
+  "totals": {
+    "screened": 237,
+    "rejected_lexical_or_exact_overlap": 15,
+    "candidates_pending_semantic_review": 222
+  }
+}

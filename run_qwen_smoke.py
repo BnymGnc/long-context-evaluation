@@ -78,7 +78,8 @@ def run_one(row):
     choice = reply["choices"][0]
     return {
         "question_id": row["question_id"], "condition": row["condition"],
-        "context_tokens": row["context_tokens"], "prompt_tokens": reply.get("usage", {}).get("prompt_tokens"),
+        "context_tokens": row["context_tokens"], "target_tokens": row["target_tokens"],
+        "evidence_present": row["evidence_present"], "prompt_tokens": reply.get("usage", {}).get("prompt_tokens"),
         "completion_tokens": reply.get("usage", {}).get("completion_tokens"),
         "response": choice["message"]["content"], "finish_reason": choice.get("finish_reason"),
         "latency_s": round(elapsed, 3), "peak_nvidia_memory_mib_sampled": max(samples, default=None),
@@ -93,14 +94,19 @@ def main():
     parser.add_argument("--contexts", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", required=True)
+    parser.add_argument("--all", action="store_true", help="Run every row in the context file")
     parser.add_argument("--model-repo", default="Qwen/Qwen2.5-7B-Instruct-GGUF")
     parser.add_argument("--model-revision", default="bb5d59e06d9551d752d08b292a50eb208b07ab1f")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     rows = [json.loads(line) for line in args.contexts.read_text(encoding="utf-8").splitlines()]
-    question = rows[0]["question_id"]
-    selected = [next(row for row in rows if row["question_id"] == question and
-                     (row["condition"], row["target_tokens"]) == pair) for pair in CONDITIONS]
+    if not rows:
+        parser.error("The context file is empty.")
+    selected = rows
+    if not args.all:
+        question = rows[0]["question_id"]
+        selected = [next(row for row in rows if row["question_id"] == question and
+                         (row["condition"], row["target_tokens"]) == pair) for pair in CONDITIONS]
     command = [str(args.server.resolve()), "-m", str(args.model.resolve()),
                "--host", "127.0.0.1", "--port", "18479", "--ctx-size", "16896",
                "--parallel", "1", "--device", args.device, "--n-gpu-layers", "99",
@@ -112,7 +118,9 @@ def main():
         "runtime_release": "llama.cpp b12844", "backend": args.device,
         "precision": "Q4_K_M", "prompt": PROMPT, "context_size": 16896,
         "contexts_sha256": hashlib.sha256(args.contexts.read_bytes()).hexdigest(),
-        "notes": "Single-question feasibility check with synthetic filler; GPU memory is device-wide and sampled.",
+        "input_rows": len(selected),
+        "question_count": len({row["question_id"] for row in selected}),
+        "notes": "Pilot execution; GPU memory is device-wide and sampled.",
     }
     (args.output / "run_metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     kwargs = {"creationflags": subprocess.CREATE_NO_WINDOW} if hasattr(subprocess, "CREATE_NO_WINDOW") else {}
@@ -121,13 +129,17 @@ def main():
         server = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, **kwargs)
         try:
             wait_until_ready(server)
+            startup_s = round(time.perf_counter() - start, 3)
             (args.output / "run_metadata.json").write_text(
-                json.dumps({**metadata, "startup_s": round(time.perf_counter() - start, 3)},indent=2),encoding="utf-8")
+                json.dumps({**metadata, "startup_s": startup_s}, indent=2), encoding="utf-8")
             with (args.output / "responses.jsonl").open("w",encoding="utf-8",buffering=1) as output:
                 for row in selected:
                     result = run_one(row)
                     output.write(json.dumps(result, ensure_ascii=False) + "\n")
                     print(json.dumps(result, ensure_ascii=False), flush=True)
+            elapsed_s = round(time.perf_counter() - start, 3)
+            metadata.update(startup_s=startup_s, total_elapsed_s=elapsed_s, completed_rows=len(selected))
+            (args.output / "run_metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
         finally:
             if server.poll() is None:
                 server.terminate()

@@ -1,0 +1,24 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+  "revision": "bb5d59e06d9551d752d08b292a50eb208b07ab1f",
+  "precision": "Q4_K_M",
+  "questions": 3,
+  "requests": 42,
+  "input_truncations": 0,
+  "counts": {
+    "evidence_present": {
+      "answer_alias_match": 29,
+      "output_limit": 1
+    },
+    "evidence_absent": {
+      "explicit_abstention": 12
+    }
+  },
+  "min_request_s": 0.133,
+  "median_request_s": 3.643,
+  "max_request_s": 12.51,
+  "startup_s": 14.179,
+  "total_elapsed_s": 202.554,
+  "peak_device_memory_mib_sampled": 6158,
+  "scope": "Three questions, one prompt, repetitive synthetic filler; lexical labels with an output-limit category."
+}

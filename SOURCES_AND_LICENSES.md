@@ -17,3 +17,10 @@ The repeated filler is an engineering fixture. It does not represent the screene
 tokenizer.json is the unmodified tokenizer distributed by the Qwen team in [Qwen2.5-7B-Instruct, revision a09a35458c702b33eeacc393d103063234e8bc28](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/tree/a09a35458c702b33eeacc393d103063234e8bc28). It is distributed under Apache License 2.0. See the upstream license copy in QWEN-TOKENIZER-LICENSE.txt. The file contains tokenizer data only.
 
 The first feasibility outputs in results/ were generated locally with [Qwen2.5-0.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) and [llama.cpp](https://github.com/ggml-org/llama.cpp). They are one-question engineering checks. The checkpoint and input fingerprint are in run_metadata.json. Model weights and runtime binaries are not redistributed in this repository.
+
+
+## Wikipedia distractor candidates
+
+The candidate collector uses the [MediaWiki revisions API](https://www.mediawiki.org/wiki/API:Revisions) and [parsing API](https://www.mediawiki.org/wiki/API:Parsing_wikitext) to select and extract dated English Wikipedia revisions. The [screening summary](results/wikipedia_candidate_screen.json) links to all nine revisions for attribution. English Wikipedia text is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) where applicable. The screening summary contains counts and source metadata. Candidate paragraph text stays in the local working directory.
+
+The 42-row engineering run used [Qwen2.5-7B-Instruct-GGUF at revision bb5d59e](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/tree/bb5d59e06d9551d752d08b292a50eb208b07ab1f). The raw outputs and runtime metadata are in results/qwen7b_pilot42.

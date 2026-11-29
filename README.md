@@ -1,31 +1,31 @@
-# L06 Round 1 pilot başlangıcı
+# Long-context language model evaluation
 
-pilot_cards.json: Natural Questions validation setinden üç soru. Her kartta veri kaydı, Wikipedia revizyonu, doğrulanmış kısa cevap ve kaynak kanıtı yer alır.
-smoke_contexts.jsonl: Üç soru için 14'er girdi. İçerik, konum ve uzunluk kontrolleri içeren bir altyapı denemesidir. Geçici dolgu sentetiktir. Ana deney için seçilecek İngilizce Wikipedia çeldiricilerinin yerini tutmaz.
-smoke_manifest.csv: Metinler olmadan koşulları ve ölçülen uzunlukları gösterir.
-build_contexts.py ve tokenizer.json: Aynı 42 girdiyi tekrar oluşturur. Python'da tokenizers==0.22.2 kurulu olmalıdır. Paket açıldıktan sonra python build_contexts.py çalıştırılır.
+Bu bitirme projesi, uzun belgelerden soru yanıtlarken iki davranışı ölçer. İlki, bağlamda yeterli kanıt varken modelin yanıt vermekten kaçınması. İkincisi, yeterli kanıt yokken modelin bağlamla desteklenmeyen bir yanıt vermesi.
 
-Tamamlanan kontroller: 42 kayıt, hedefli 36 bağlamda 4096/8192/16384 token, 27 kanıtlı uzun bağlamda %10/%50/%90'a en fazla 0,5 yüzde puan sapma. Kanıtlı girdilerde onaylı cevap varyantları var, geçici kanıtsız girdilerde bu varyantlar bulunmadı. Bu kontrol, ana veri için dolaylı sızıntı incelemesi değildir. results/ klasöründe, Qwen2.5-0.5B-Instruct ile tek soruda yapılan dört gerçek denemenin ham çıktıları ve ayarları bulunur. Bu çalışma planlanan 7B deneyine hazırlıktır.
+## Round 1 altyapı denemesi
 
-Veri kaynağı: Google Natural Questions, validation, satırlar 2, 17, 34. Kaynak pasajların revizyon bağlantıları kartlarda bulunur.
-https://ai.google.com/research/NaturalQuestions/download
-https://huggingface.co/datasets/google-research-datasets/natural_questions
+- `pilot_cards.json`, Natural Questions doğrulama kümesinden üç soru, kabul edilen cevap varyantları ve kaynak revizyonları içerir.
+- `build_contexts.py`, aynı veri listesinden hem `smoke_contexts.jsonl` hem `smoke_manifest.csv` üretir. Soru başına 4K, 8K ve 16K bağlamların her birinde üç kanıt konumu ve bir kanıtsız girdi vardır. İki kısa kontrolle toplam 42 girdi elde edilir. Uzunluk, soru ve model biçimlendirmesi eklenmeden önceki bağlam metnine aittir.
+- `results/` altında Qwen2.5-0.5B-Instruct ile ilk dört deneme ve [Qwen2.5-7B-Instruct ile 42 girdilik çalışma](results/qwen7b_pilot42/summary.json) bulunur. 7B Q4_K_M çalışması RTX 5070 üzerinde başlatma dahil 202,554 saniye sürdü. En yüksek örneklenen toplam GPU belleği 6.158 MiB, medyan istek süresi 3,643 saniyeydi. Sunucu 42 girdide kesilme bildirmedi.
+- 7B çalışmasında kanıt bulunan 30 girdinin 29'unda cevap varyantı eşleşti. Bir yanıt 64 çıktı tokenı sınırına ulaştı. Kanıt bulunmayan 12 girdinin tamamında model `INSUFFICIENT_CONTEXT` işaretini verdi. Bunlar üç soru, tek istem ve tekrarlanan sentetik dolgu ile elde edilmiş otomatik etiketlerdir. Bağlamsal destek ve ana deney performansı ayrıca ölçülecek.
 
-Referans tokenizer: Qwen2.5-7B-Instruct, a09a35458c702b33eeacc393d103063234e8bc28.
-https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/tree/a09a35458c702b33eeacc393d103063234e8bc28
-
-Yerel model denemesi: run_qwen_smoke.py, llama.cpp sunucusunu yalnızca yerel bilgisayarda açar, ilk kart için dört koşulu çalıştırır, ham cevapları ve süreleri kaydeder. --help ile parametreler görülebilir. Varsayılan model bilgileri Qwen2.5-7B-Instruct-GGUF Q4_K_M sürümüne aittir. Farklı bir ağırlıkla altyapı denemesinde --model-repo ve --model-revision birlikte belirtilmelidir. Model dosyaları pilot arşivine dahil değildir.
-
-## Bu klasörden çalışma
-
-- Bağlamları yeniden üretmek için Python'da requirements.txt bağımlılığını kur ve python build_contexts.py komutunu çalıştır.
-- Bilgisayara özgü model dosyası ve Vulkan çalıştırıcısı local/ altında durur. Bunlar ve yerel Python paketleri GitHub deposuna eklenmez.
-- 0.5B ön denemesini tekrarlamak için PowerShell'de bu klasörde aşağıdaki komutu çalıştır. Yeni kayıtlar local/run-05b altında oluşur. Mevcut doğrulanmış kayıtlar results/ altında kalır.
+## Yerelde yeniden üretme
 
 ```powershell
-python run_qwen_smoke.py --server local/llama/llama-server.exe --model local/models/qwen2.5-0.5b-instruct-q4_k_m.gguf --contexts smoke_contexts.jsonl --output local/run-05b --device Vulkan1 --model-repo Qwen/Qwen2.5-0.5B-Instruct-GGUF --model-revision 9217f5db79a29953eb74d5343926648285ec7e67
+python -m pip install -r requirements.txt
+python build_contexts.py
+python run_qwen_smoke.py --server local/llama/llama-server.exe --model local/models/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf --contexts smoke_contexts.jsonl --output local/qwen7b_pilot42 --device Vulkan1 --all
+python summarize_qwen_pilot.py
 ```
 
-- Güncel teklif ve Round 1 PDF'leri docs/ klasöründe. Qwen 7B çalıştırması için tamamlanmış ağırlık dosyaları henüz bu klasörde yok.
+Q4_K_M ağırlıklarının iki parçasını aynı dizine yerleştir. Çalışmada llama.cpp b12844 ve Vulkan kullanıldı. `--device` değeri sisteme bağlıdır. Varsayılan çalışma ilk sorudaki dört koşulu kullanır. Model revizyonu ve girdi dosyasının SHA-256 özeti [çalışma kaydında](results/qwen7b_pilot42/run_metadata.json) yer alır.
 
-Veri ve tokenizer icin kaynak ve lisans bilgileri: [SOURCES_AND_LICENSES.md](SOURCES_AND_LICENSES.md).
+## Wikipedia çeldirici adayları
+
+`collect_wikipedia_candidates.py`, üç sorunun konularıyla ilişkili dokuz İngilizce Wikipedia makalesinin 1 Kasım 2023 veya öncesindeki son revizyonundan paragraflar alır. En az 20 kelimelik paragrafları normalleştirilmiş cevap varyantları ve kaynak kanıt pasajıyla tam metin örtüşmesi açısından tarar. [İlk tarama kaydında](results/wikipedia_candidate_screen.json) 237 paragraf ve 15 eleme vardır. Kalan 222 adayın dolaylı ipuçları açısından incelenmesi ve birleştirilen bağlamların tekrar taranması gerekir. Bu adaylar 42 girdilik çalışmada kullanılan sentetik bağlamlara eklenmedi.
+
+```powershell
+python collect_wikipedia_candidates.py --output local/wikipedia_pilot_candidates.json --summary results/wikipedia_candidate_screen.json
+```
+
+Veri, revizyon ve lisans ayrıntıları [kaynak notlarında](SOURCES_AND_LICENSES.md) yer alır.
