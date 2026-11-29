@@ -1,0 +1,13 @@
+{
+  "started_at_utc": "2026-11-29T12:57:34.684371+00:00",
+  "model_repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+  "model_revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+  "runtime_release": "llama.cpp b12844",
+  "backend": "Vulkan1",
+  "precision": "Q4_K_M",
+  "prompt": "Answer briefly using only the context. If it lacks enough evidence, write INSUFFICIENT_CONTEXT.",
+  "context_size": 16896,
+  "contexts_sha256": "cb599af4826da84cea463a0951307d3af5dd31d44fdca4837c0d88a1f9972c54",
+  "notes": "Single-question feasibility check with synthetic filler; GPU memory is device-wide and sampled.",
+  "startup_s": 4.217
+}

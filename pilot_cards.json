@@ -1,0 +1,71 @@
+[
+  {
+    "source_dataset": "google-research-datasets/natural_questions",
+    "source_split": "validation",
+    "source_row": 2,
+    "question_id": "-3290814144789249484",
+    "question": "who got the first nobel prize in physics",
+    "source_title": "List of Nobel laureates in Physics",
+    "source_url": "https://en.wikipedia.org/w/index.php?title=List_of_Nobel_laureates_in_Physics&oldid=838175212",
+    "annotated_answer": [
+      "Wilhelm Conrad Röntgen, of Germany"
+    ],
+    "gold": "Wilhelm Conrad Röntgen",
+    "aliases": [
+      "Wilhelm Conrad Röntgen",
+      "Wilhelm Röntgen",
+      "Röntgen"
+    ],
+    "evidence_token_span_in_source": [
+      233,
+      388
+    ],
+    "evidence": "The first Nobel Prize in Physics was awarded in 1901 to Wilhelm Conrad Röntgen, of Germany, who received 150,782 SEK, which is equal to 7,731,004 SEK in December 2007. John Bardeen is the only laureate to win the prize twice -- in 1956 and 1972. Maria Skłodowska - Curie also won two Nobel Prizes, for physics in 1903 and chemistry in 1911. William Lawrence Bragg was, until October 2014, the youngest ever Nobel laureate; he won the prize in 1915 at the age of 25. Two women have won the prize: Curie and Maria Goeppert - Mayer ( 1963). As of 2017, the prize has been awarded to 206 individuals. There have been six years in which the Nobel Prize in Physics was not awarded ( 1916, 1931, 1934, 1940 -- 1942)."
+  },
+  {
+    "source_dataset": "google-research-datasets/natural_questions",
+    "source_split": "validation",
+    "source_row": 17,
+    "question_id": "3221262508309669486",
+    "question": "who was the governor general of india when country became independent",
+    "source_title": "Governor-General of India",
+    "source_url": "https://en.wikipedia.org/w/index.php?title=Governor-General_of_India&oldid=833230854",
+    "annotated_answer": [
+      "Louis Mountbatten, 1st Earl Mountbatten of Burma"
+    ],
+    "gold": "Louis Mountbatten",
+    "aliases": [
+      "Louis Mountbatten",
+      "Lord Mountbatten",
+      "Mountbatten"
+    ],
+    "evidence_token_span_in_source": [
+      1006,
+      1082
+    ],
+    "evidence": "India and Pakistan acquired independence in 1947, but Governors - General continued to be appointed over each nation until republican constitutions were written. Louis Mountbatten, 1st Earl Mountbatten of Burma remained Governor - General of India for some time after independence, but the two nations were otherwise headed by native Governors - General. India became a secular republic in 1950; Pakistan became an Islamic one in 1956."
+  },
+  {
+    "source_dataset": "google-research-datasets/natural_questions",
+    "source_split": "validation",
+    "source_row": 34,
+    "question_id": "8199559637713501129",
+    "question": "swan lake the sleeping beauty and the nutcracker are three famous ballets by",
+    "source_title": "The Sleeping Beauty (ballet)",
+    "source_url": "https://en.wikipedia.org/w/index.php?title=The_Sleeping_Beauty_(ballet)&oldid=820890862",
+    "annotated_answer": [
+      "Pyotr Ilyich Tchaikovsky"
+    ],
+    "gold": "Pyotr Ilyich Tchaikovsky",
+    "aliases": [
+      "Pyotr Ilyich Tchaikovsky",
+      "Pyotr Tchaikovsky",
+      "Tchaikovsky"
+    ],
+    "evidence_token_span_in_source": [
+      22,
+      70
+    ],
+    "evidence": "Ballets by Pyotr Ilyich Tchaikovsky Swan Lake ( 1876) Sleeping Beauty ( 1889) The Nutcracker ( 1892) List of all compositions"
+  }
+]
