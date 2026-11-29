@@ -1,5 +1,4 @@
 import argparse
-from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
@@ -7,7 +6,8 @@ import subprocess
 import time
 from urllib.parse import urlencode
 
-from build_contexts import has_alias, normalized
+from _paths import ROOT
+from common import DATA, Paragraphs, has_alias, normalized
 
 TOPICS = {
     "-3290814144789249484": ("Nobel Committee for Physics", "Nobel Prize in Chemistry", "Swedish Academy"),
@@ -15,26 +15,6 @@ TOPICS = {
     "8199559637713501129": ("Classical ballet", "Ballet", "Mariinsky Theatre"),
 }
 API = "https://en.wikipedia.org/w/api.php"
-
-class Paragraphs(HTMLParser):
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.items = []
-        self.buffer = None
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "p":
-            self.buffer = []
-
-    def handle_data(self, data):
-        if self.buffer is not None:
-            self.buffer.append(data)
-
-    def handle_endtag(self, tag):
-        if tag == "p" and self.buffer is not None:
-            value = " ".join(re.sub(r"\[\d+\]", "", "".join(self.buffer)).split())
-            self.items.append(value)
-            self.buffer = None
 
 def query(**params):
     url = API + "?" + urlencode({"format": "json", "formatversion": 2, **params})
@@ -57,7 +37,7 @@ def extract(title):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--cards", type=Path, default=Path("pilot_cards.json"))
+    parser.add_argument("--cards", type=Path, default=DATA / "pilot_cards.json")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--summary", type=Path)
     args = parser.parse_args()

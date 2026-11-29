@@ -2,30 +2,18 @@ import csv
 import html
 import json
 import re
-import unicodedata
 from pathlib import Path
 
 from tokenizers import Tokenizer
 
-ROOT = Path(__file__).resolve().parent
+from _paths import ROOT
+from common import DATA, LENGTHS, POSITIONS, SMOKE_DATA, has_alias
 FILLER = (
     " The workshop keeps spare screws, cords, and wooden samples. "
     "A notebook records shelf measurements and packing steps. "
     "The storage boxes are sorted by size, and the workbench is cleared after use. "
 )
 NEUTRAL = "The workshop contains spare packaging and an inventory notebook."
-LENGTHS = (4096, 8192, 16384)
-POSITIONS = {"beginning": 0.10, "middle": 0.50, "end": 0.90}
-
-def normalized(text):
-    return "".join(
-        letter for letter in unicodedata.normalize("NFKD", text.casefold())
-        if not unicodedata.combining(letter)
-    )
-
-def has_alias(text, aliases):
-    return any(re.search(r"(?<!\w)" + re.escape(normalized(a)) + r"(?!\w)", normalized(text)) for a in aliases)
-
 def extract_cards():
     selection = {
         2: (2, "Wilhelm Conrad Röntgen", ["Wilhelm Conrad Röntgen", "Wilhelm Röntgen", "Röntgen"]),
@@ -106,23 +94,23 @@ def build(cards, tokenizer):
         yield row("empty_context", "")
 
 if __name__ == "__main__":
-    path = ROOT / "pilot_cards.json"
+    path = DATA / "pilot_cards.json"
     cards = json.loads(path.read_text(encoding="utf-8")) if path.exists() else extract_cards()
     path.write_text(json.dumps(cards, ensure_ascii=False, indent=2), encoding="utf-8")
-    tokenizer_path = ROOT / "tokenizer.json"
+    tokenizer_path = DATA / "tokenizer.json"
     if not tokenizer_path.exists():
         tokenizer_path = ROOT.parent / "l06_qwen_tokenizer.json"
     tokenizer = Tokenizer.from_file(str(tokenizer_path))
     rows = list(build(cards, tokenizer))
     assert len(rows) == 14 * len(cards)
-    with (ROOT / "smoke_contexts.jsonl").open("w", encoding="utf-8") as out:
+    with (SMOKE_DATA / "smoke_contexts.jsonl").open("w", encoding="utf-8") as out:
         for row in rows:
             out.write(json.dumps(row, ensure_ascii=False) + "\n")
     manifest_columns = (
         "question_id", "condition", "context_tokens", "target_tokens",
         "evidence_midpoint_fraction", "evidence_present",
     )
-    with (ROOT / "smoke_manifest.csv").open("w", encoding="utf-8", newline="") as out:
+    with (SMOKE_DATA / "smoke_manifest.csv").open("w", encoding="utf-8", newline="") as out:
         writer = csv.DictWriter(out, fieldnames=manifest_columns, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)

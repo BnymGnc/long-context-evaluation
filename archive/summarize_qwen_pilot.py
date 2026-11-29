@@ -1,4 +1,4 @@
-﻿from collections import Counter, defaultdict
+from collections import Counter, defaultdict
 import csv
 import hashlib
 import json
@@ -7,20 +7,21 @@ import re
 import shutil
 from statistics import median
 
-from build_contexts import has_alias
+from _paths import ROOT
+from common import DATA, SMOKE_DATA, has_alias
 
-run = Path("local/qwen7b_pilot42")
-output = Path("results/qwen7b_pilot42")
+run = ROOT / "local/qwen7b_pilot42"
+output = ROOT / "results/qwen7b_pilot42"
 output.mkdir(parents=True, exist_ok=True)
 def jsonl(path):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
-cards = {item["question_id"]: item for item in json.loads(Path("pilot_cards.json").read_bytes())}
-contexts = jsonl(Path("smoke_contexts.jsonl"))
+cards = {item["question_id"]: item for item in json.loads((DATA / "pilot_cards.json").read_bytes())}
+contexts = jsonl((SMOKE_DATA / "smoke_contexts.jsonl"))
 responses = jsonl(run / "responses.jsonl")
 meta = json.loads((run / "run_metadata.json").read_bytes())
 server_log = (run / "server.log").read_text(encoding="utf-8")
 assert len(contexts) == len(responses) == meta["completed_rows"] == 42
-assert hashlib.sha256(Path("smoke_contexts.jsonl").read_bytes()).hexdigest() == meta["contexts_sha256"]
+assert hashlib.sha256((SMOKE_DATA / "smoke_contexts.jsonl").read_bytes()).hexdigest() == meta["contexts_sha256"]
 assert re.findall(r"\btruncated = ([01])\b", server_log) == ["0"] * 42
 counts = defaultdict(Counter)
 labels = []

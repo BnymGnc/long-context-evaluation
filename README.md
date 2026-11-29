@@ -1,31 +1,58 @@
-# Long-context language model evaluation
+# Uzun bağlamda dil modeli değerlendirmesi
 
-Bu bitirme projesi, uzun belgelerden soru yanıtlarken iki davranışı ölçer. İlki, bağlamda yeterli kanıt varken modelin yanıt vermekten kaçınması. İkincisi, yeterli kanıt yokken modelin bağlamla desteklenmeyen bir yanıt vermesi.
+Bu bitirme projesi, uzun belgelerde soru yanıtlarken iki davranışı ayrı ölçüyor. Model yeterli kanıt varken yanıttan kaçınabilir. Kanıt yoksa metnin desteklemediği bir cevap verebilir. Deney, aynı soruları 4K, 8K ve 16K bağlamlarda farklı kanıt konumlarıyla karşılaştırıyor.
 
-## Round 1 altyapı denemesi
+## Depo yapısı
 
-- `pilot_cards.json`, Natural Questions doğrulama kümesinden üç soru, kabul edilen cevap varyantları ve kaynak revizyonları içerir.
-- `build_contexts.py`, aynı veri listesinden hem `smoke_contexts.jsonl` hem `smoke_manifest.csv` üretir. Soru başına 4K, 8K ve 16K bağlamların her birinde üç kanıt konumu ve bir kanıtsız girdi vardır. İki kısa kontrolle toplam 42 girdi elde edilir. Uzunluk, soru ve model biçimlendirmesi eklenmeden önceki bağlam metnine aittir.
-- `results/` altında Qwen2.5-0.5B-Instruct ile ilk dört deneme ve [Qwen2.5-7B-Instruct ile 42 girdilik çalışma](results/qwen7b_pilot42/summary.json) bulunur. 7B Q4_K_M çalışması RTX 5070 üzerinde başlatma dahil 202,554 saniye sürdü. En yüksek örneklenen toplam GPU belleği 6.158 MiB, medyan istek süresi 3,643 saniyeydi. Sunucu 42 girdide kesilme bildirmedi.
-- 7B çalışmasında kanıt bulunan 30 girdinin 29'unda cevap varyantı eşleşti. Bir yanıt 64 çıktı tokenı sınırına ulaştı. Kanıt bulunmayan 12 girdinin tamamında model `INSUFFICIENT_CONTEXT` işaretini verdi. Bunlar üç soru, tek istem ve tekrarlanan sentetik dolgu ile elde edilmiş otomatik etiketlerdir. Bağlamsal destek ve ana deney performansı ayrıca ölçülecek.
+| Klasör | İçerik |
+| --- | --- |
+| `src/` | Veri hazırlığı, bağlam üretimi, yerel model çalıştırma ve kör etiketleme |
+| `data/` | İlk üç Natural Questions soru kartı, sabit Qwen tokenizer’ı ve lisans metni |
+| `archive/` | İlk sentetik denemeler, tek soruluk Wikipedia testi ve 42 girdilik denemenin verileri |
+| `results/` | Paylaşılan pilot ölçümleri ve veri hazırlığı özetleri |
+| `local/` | Yerel veri, çalışma kayıtları, etiketler, model ağırlıkları ve çalıştırıcılar |
 
-## Yerelde yeniden üretme
+## Sonuçlar
+
+- Qwen 7B, Wikipedia pilotunda **224 girdiyi kesilmeden** işledi. [Çalıştırma özeti](results/qwen7b_wikipedia_pilot/summary.json)
+- Ana örneklemdeki 80 sorudan **72’si**, 2023 Wikipedia snapshot’ının ilk parçasıyla otomatik kurallara takılmadan en az 17.000 çeldirici tokenına ulaştı. Kalan sekiz havuz ve dolaylı ipucu incelemesi bekliyor. [Ana veri taraması](results/main80_screen_summary.json)
+- NarrativeQA aktarım setinde **20 soru ve 5 farklı belge** var. Bağlam metinleri iki modelin tokenizer’ında 16K sınırına sığıyor. [Aktarım seti özeti](results/narrativeqa_transfer/summary.json)
+- İlk teknik denemelerin ölçümleri de erişilebilir. [42 girdilik sentetik pilot](results/qwen7b_pilot42/summary.json)
+
+## Yerel kullanım
+
+Komutları depo kökünden Python 3.12 ile çalıştır.
 
 ```powershell
 python -m pip install -r requirements.txt
-python build_contexts.py
-python run_qwen_smoke.py --server local/llama/llama-server.exe --model local/models/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf --contexts smoke_contexts.jsonl --output local/qwen7b_pilot42 --device Vulkan1 --all
-python summarize_qwen_pilot.py
 ```
 
-Q4_K_M ağırlıklarının iki parçasını aynı dizine yerleştir. Çalışmada llama.cpp b12844 ve Vulkan kullanıldı. `--device` değeri sisteme bağlıdır. Varsayılan çalışma ilk sorudaki dört koşulu kullanır. Model revizyonu ve girdi dosyasının SHA-256 özeti [çalışma kaydında](results/qwen7b_pilot42/run_metadata.json) yer alır.
+### Wikipedia pilotu ve model testleri
 
-## Wikipedia çeldirici adayları
+| Betik | Görevi |
+| --- | --- |
+| [build_pilot10_cards.py](src/build_pilot10_cards.py) | Kaydedilmiş Natural Questions doğrulama yanıtlarından 10 pilot kartı ve ana örneklem dışlama listesi oluşturur. İlk üç kart `data/` altındadır. |
+| [collect_pilot10_passages.py](src/collect_pilot10_passages.py) | Wikipedia kaynaklarını toplar ve soru bazında cevap sızıntısı taraması yapar. |
+| [build_pilot10_contexts.py](src/build_pilot10_contexts.py) | 140 bağlamı ve P1–P3 istem eşleşmelerini üretir. |
+| [run_pilot10_qwen.py](src/run_pilot10_qwen.py) | Teklifteki koşullarla Qwen’in 224 pilot girdisini çalıştırır. |
+| [benchmark_pilot_models.py](src/benchmark_pilot_models.py) | `mistral` veya `phi` seçimiyle kısa ve 16K donanım testi yapar. Modelin dosya özetini ve kesilme durumunu kontrol eder. |
+| [review_app.py](src/review_app.py) | Sızıntı incelemesini ve kör etiketlemeyi yerel tarayıcıda açar. |
 
-`collect_wikipedia_candidates.py`, üç sorunun konularıyla ilişkili dokuz İngilizce Wikipedia makalesinin 1 Kasım 2023 veya öncesindeki son revizyonundan paragraflar alır. En az 20 kelimelik paragrafları normalleştirilmiş cevap varyantları ve kaynak kanıt pasajıyla tam metin örtüşmesi açısından tarar. [İlk tarama kaydında](results/wikipedia_candidate_screen.json) 237 paragraf ve 15 eleme vardır. Kalan 222 adayın dolaylı ipuçları açısından incelenmesi ve birleştirilen bağlamların tekrar taranması gerekir. Bu adaylar 42 girdilik çalışmada kullanılan sentetik bağlamlara eklenmedi.
+Yerel üretim için llama.cpp ve ilgili GGUF ağırlıkları gerekir. Betikler yerel dosyaları `local/llama/` ve `local/models/` altında arar. İnceleme arayüzü, hazırlanmış bağlamları ve model yanıtlarını `local/wikipedia_pilot10/` altından okur. Etiketleri `local/review/labels.sqlite` dosyasına yazar.
 
 ```powershell
-python collect_wikipedia_candidates.py --output local/wikipedia_pilot_candidates.json --summary results/wikipedia_candidate_screen.json
+python src/review_app.py --open
+python src/review_app.py --export local/review/labels.csv
 ```
 
-Veri, revizyon ve lisans ayrıntıları [kaynak notlarında](SOURCES_AND_LICENSES.md) yer alır.
+### Ana veri ve aktarım seti
+
+- [select_main80.py](src/select_main80.py), Natural Questions doğrulama verisinden 80 soru seçer ve pilot soru kimliklerini, satırları ve kaynak sayfalarını dışlar. Yerel Parquet için `--first-validation-shard` kullanılır.
+- [screen_main80_offline.py](src/screen_main80_offline.py), yerel 2023 Wikipedia Parquet dosyalarında ilgili makaleleri arar, otomatik sızıntı taraması yapar ve havuzların token sayılarını kaydeder. [screen_main80.py](src/screen_main80.py) çevrimiçi aramayı ve ortak tarama kurallarını içerir.
+- [build_transfer20.py](src/build_transfer20.py), LongBench arşivini ve Mistral tokenizer’ını `local/data_inputs/` altından okur. İncelenmiş NarrativeQA çiftlerini `local/transfer20/narrativeqa20.jsonl` dosyasına yazar.
+
+### İlk denemeler
+
+[build_contexts.py](archive/build_contexts.py), arşivdeki 42 sentetik bağlamı ve CSV manifestini yeniden üretir. [run_qwen_smoke.py](archive/run_qwen_smoke.py), ilk Qwen denemesinin komut satırı girişidir. [run_rontgen_wikipedia_pilot.py](archive/run_rontgen_wikipedia_pilot.py), ilk gerçek Wikipedia denemesini tek soruda yeniden üretmek için kullanılır.
+
+Kaynak bağlantıları, sabitlenmiş sürümler ve lisanslar [kaynak notlarında](SOURCES_AND_LICENSES.md) yer alıyor.

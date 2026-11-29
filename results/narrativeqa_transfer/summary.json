@@ -1,0 +1,14 @@
+{
+  "pairs": 20,
+  "distinct_documents": 5,
+  "max_context_tokens": {
+    "qwen": 13415,
+    "mistral": 14638
+  },
+  "max_estimated_formatted_p1_tokens": {
+    "qwen": 13469,
+    "mistral": 14698
+  },
+  "output_headroom_tokens": 64,
+  "limitation": "Pairs share documents. Use the document SHA-256 as the grouping key."
+}

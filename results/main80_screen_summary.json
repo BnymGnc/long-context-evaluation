@@ -1,0 +1,10 @@
+{
+  "snapshot": "20231101.en",
+  "shards": [
+    "wikipedia_20231101_0.parquet"
+  ],
+  "questions_screened": 80,
+  "at_least_17000_tokens_without_rule_hits": 72,
+  "remaining": 8,
+  "scope": "Initial CPU screening on one snapshot shard. Independent semantic review pending."
+}
